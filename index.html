@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Хроники Вечной Ночи</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    (function() {
+      var s1 = document.createElement('script');
+      s1.src = '/sdk.js';
+      s1.onerror = function() {
+        var s2 = document.createElement('script');
+        s2.src = 'https://yandex.ru';
+        document.head.appendChild(s2);
+      };
+      document.head.appendChild(s1);
+    })();
+  </script>
+  <script src="https://unpkg.com"></script>
+</head>
+<body oncontextmenu="return false;">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- БОЕВОЙ ИНТЕРФЕЙС (HUD) -->
+  <div id="hud">
+    <div class="xp-wrap">
+      <div id="xpFill"></div>
+      <span id="xpText">УР. 1 • 0 / 25 ОПЫТА</span>
+    </div>
+
+    <div class="top-bar">
+      <div class="bars-group">
+        <div class="bar hp"><div id="hpFill"></div><span id="hpText">100 / 100 HP</span></div>
+        <div class="bar es"><div id="esFill"></div><span id="esText">50 / 50 БАРЬЕР</span></div>
+      </div>
+
+      <div class="info-group">
+        <div class="pill" id="actLocBox">Эпоха I • 1. Кладбище</div>
+        <div class="pill timer" id="timerBox">⏱ 03:00</div>
+        <div class="pill" id="killsBox">💀 0</div>
+        <div class="pill" id="lootBox">🩸 0 • 💎 0</div>
+        <button id="pauseBtn" class="pill btn-icon">⏸</button>
+      </div>
+    </div>
+
+    <div id="synergyBar" class="synergy-bar"></div>
+    <div id="eventBanner" class="event-banner"></div>
+    <div id="tutorialBanner" class="event-banner" style="background:linear-gradient(180deg,#1e3a8a,#172554);border-color:#60a5fa;color:#dbeafe;"></div>
+
+    <div id="bossHud" class="boss-hud">
+      <div id="bossName">👑 ХРАНИТЕЛЬ ЛОКАЦИИ</div>
+      <div class="boss-bar"><div id="bossHpFill"></div></div>
+    </div>
+
+    <canvas id="radarCanvas" width="116" height="116"></canvas>
+
+    <div class="bottom-controls">
+      <div id="gemBar" class="gem-bar"></div>
+      <div class="action-btns">
+        <button id="dashBtn" class="act-btn dash">💨 Рывок [Shift]</button>
+        <button id="flaskBtn" class="act-btn flask">🧪 Флакон (3) [Q]</button>
+        <button id="ultBtn" class="act-btn ult" disabled>🔥 УЛЬТА (0%) [Space]</button>
+      </div>
+    </div>
+  </div>
+  <!-- ОКНО ВЫБОРА НАГРАДЫ -->
+  <div id="rewardModal" class="overlay">
+    <div class="modal-box">
+      <div class="modal-title" id="rewardTitle">✨ ДАР ВЕЧНОЙ НОЧИ</div>
+      <div class="modal-sub" id="rewardSub">Выбери новое заклинание, мутатор искажения или слияние</div>
+      <div id="rewardGrid" class="cards-grid"></div>
+      <div class="modal-actions">
+        <button class="btn alt" id="rerollBtn">🔄 Обновить выбор (1)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ГЛАВНОЕ МЕНЮ: ЦИТАДЕЛЬ -->
+  <div id="citadelModal" class="overlay active">
+    <div class="modal-box wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px; flex-wrap:wrap;">
+        <div style="display:flex; gap:6px;">
+          <button id="openDailyBtn" class="tab-btn" style="border-color:#facc15;">🎁 Награда дня</button>
+          <button id="adChestBtn" class="tab-btn" style="border-color:#34d399;">📺 Сундук (+🩸50)</button>
+        </div>
+        <div class="modal-title" style="margin:0;">🏰 ЦИТАДЕЛЬ ВЕЧНОЙ НОЧИ</div>
+        <button id="openSettingsBtn" class="tab-btn" style="padding:6px 10px;">⚙️</button>
+      </div>
+      <div class="modal-sub" id="walletDisplay">Кровь: 🩸 0 • Осколки Звезд: 💎 0 • Реликвий: 🏺 0/60</div>
+
+      <div class="tabs-row">
+        <button class="tab-btn active" data-tab="tabCampaign">⚔️ Поход</button>
+        <button class="tab-btn" data-tab="tabCharTree">🌳 Личное Древо</button>
+        <button class="tab-btn" data-tab="tabAtlasTree">🌌 Созвездия</button>
+        <button class="tab-btn" data-tab="tabForge">⚒️ Кузница</button>
+        <button class="tab-btn" data-tab="tabRelics">🏺 Реликвии</button>
+        <button class="tab-btn" data-tab="tabQuests">📜 Контракты</button>
+        <button class="tab-btn" data-tab="tabLeaders">🏆 Зал Славы</button>
+        <button class="tab-btn" data-tab="tabCodex">📖 Бестиарий</button>
+      </div>
+
+      <div id="tabCampaign" class="tab-pane active">
+        <div class="sec-label">1. ВЫБЕРИ ГЕРОЯ (24 СПЕЦИАЛИЗАЦИИ • У КАЖДОГО СВОЙ ПРОГРЕСС И УЛЬТА):</div>
+        <div id="archFilter" class="acts-row"></div>
+        <div id="charsGrid" class="cards-grid compact"></div>
+
+        <div class="sec-label" style="margin-top:8px;">2. ВЫБЕРИ ЭПОХУ И ЛОКАЦИЮ (100 УРОВНЕЙ + АСТРАЛЬНЫЙ ЛАБИРИНТ):</div>
+        <div id="actsFilter" class="acts-row"></div>
+        <div id="levelsGrid" class="cards-grid compact"></div>
+
+        <div class="modal-actions">
+          <button class="btn start" id="startRunBtn">⚔️ ОТПРАВИТЬСЯ В ЗАБЕГ (03:00)</button>
+        </div>
+      </div>
+
+      <div id="tabCharTree" class="tab-pane">
+        <div class="sec-label" id="charTreeHeader">ЛИЧНОЕ ДРЕВО СПЕЦИАЛИЗАЦИИ (15 УЗЛОВ)</div>
+        <div id="charTreeGrid" class="cards-grid"></div>
+      </div>
+
+      <div id="tabAtlasTree" class="tab-pane">
+        <div class="sec-label">НЕБОСВОД СОЗВЕЗДИЙ (ТЯНИ МЫШЬЮ / ПАЛЬЦЕМ • КЛИКАЙ ПО ЗВЕЗДАМ):</div>
+        <div class="tree-viewport" id="treeViewport">
+          <canvas id="treeCanvas" width="2400" height="1700"></canvas>
+        </div>
+        <div id="nodeInspector" class="node-inspector">Выбери звезду на небосводе, чтобы изучить её за Осколки Звезд 💎</div>
+      </div>
+
+      <div id="tabForge" class="tab-pane">
+        <div class="sec-label">СНАРЯЖЕНИЕ ГЕРОЯ (8 СЛОТОВ) И АЛХИМИЯ ПЕРЕКОВКИ:</div>
+        <div id="equipGrid" class="cards-grid compact"></div>
+        <div class="sec-label" style="margin-top:8px;">ПОСТОЯННЫЕ ДАРЫ ЦИТАДЕЛИ (ЗА КРОВЬ 🩸):</div>
+        <div id="forgeGrid" class="cards-grid compact"></div>
+      </div>
+
+      <div id="tabRelics" class="tab-pane">
+        <div class="sec-label" id="relicsHeader">ВИТРИНА ДРЕВНИХ РЕЛИКВИЙ (КАЖДАЯ ДАЁТ +5% КО ВСЕМУ УРОНУ НАВСЕГДА):</div>
+        <div id="relicsGrid" class="cards-grid compact"></div>
+      </div>
+
+      <div id="tabQuests" class="tab-pane">
+        <div class="sec-label">АКТИВНЫЕ КОНТРАКТЫ И ДОСТИЖЕНИЯ (НАГРАДА ЗА ВЫПОЛНЕНИЕ):</div>
+        <div id="questsGrid" class="cards-grid compact"></div>
+      </div>
+
+      <div id="tabLeaders" class="tab-pane">
+        <div class="sec-label">ЗАЛ СЛАВЫ ВЕЧНОЙ НОЧИ И РЕКОРДЫ ИГРОКОВ:</div>
+        <div id="leadersBox" class="build-summary" style="max-width:600px;margin:0 auto;"></div>
+        <div class="modal-actions">
+          <button class="btn alt" id="shareVkBtn">📣 Поделиться рекордом с друзьями</button>
+        </div>
+      </div>
+
+      <div id="tabCodex" class="tab-pane">
+        <div class="sec-label">БЕСТИАРИЙ ВЕЧНОЙ НОЧИ (ИЗУЧЕННЫЕ МОНСТРЫ И ХРАНИТЕЛИ):</div>
+        <div id="codexGrid" class="cards-grid compact"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ОКНО ЕЖЕДНЕВНЫХ НАГРАД -->
+  <div id="dailyModal" class="overlay">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="modal-title">🎁 КАЛЕНДАРЬ ДАРОВ ВЕЧНОЙ НОЧИ (7 ДНЕЙ)</div>
+      <div class="modal-sub">Заходи каждый день за ресурсами и древней реликвией!</div>
+      <div id="dailyGrid" class="cards-grid compact"></div>
+      <div class="modal-actions">
+        <button class="btn" id="closeDailyBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ОКНО НАСТРОЕК -->
+  <div id="settingsModal" class="overlay">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-title">⚙️ НАСТРОЙКИ ИГРЫ</div>
+      <div class="settings-list">
+        <label class="set-row"><span>🎵 Громкость музыки</span><input type="range" id="bgmVolRange" min="0" max="100" value="50" /></label>
+        <label class="set-row"><span>🔊 Громкость эффектов</span><input type="range" id="sfxVolRange" min="0" max="100" value="50" /></label>
+        <label class="set-row"><span>🔢 Показывать цифры урона</span><input type="checkbox" id="dmgNumsToggle" checked /></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="closeSettingsBtn">✅ ГОТОВО</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ОКНО ИТОГОВ ЗАБЕГА / ПАУЗЫ С DPS-МЕТРОМ И КНОПКОЙ X2 -->
+  <div id="endModal" class="overlay">
+    <div class="modal-box">
+      <div class="modal-title" id="endTitle">🏆 УРОВЕНЬ ПРОЙДЕН!</div>
+      <div class="modal-sub" id="endStats">Добыто ресурсов...</div>
+      <div id="newRelicBanner" style="display:none;background:rgba(250,204,21,0.18);border:1px solid #facc15;padding:8px;border-radius:10px;margin-bottom:8px;color:#fde047;font-weight:800;"></div>
+      <div id="pauseBuildBox" class="build-summary"></div>
+      <div id="dpsBox" class="dps-summary"></div>
+      <div class="modal-actions">
+        <button class="btn alt" id="doubleLootBtn" style="display:none;">📺 Забрать награду x2</button>
+        <button class="btn alt" id="reviveBtn">💖 Воскреснуть (1 раз за бой)</button>
+        <button class="btn" id="resumeBtn" style="display:none;">▶️ ПРОДОЛЖИТЬ БОЙ</button>
+        <button class="btn" id="toCitadelBtn">🏰 ВЕРНУТЬСЯ В ЦИТАДЕЛЬ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="db_chars.js"></script>
+  <script src="db_world.js"></script>
+  <script src="db_skills.js"></script>
+  <script src="db_items.js"></script>
+  <script src="db_tree.js"></script>
+  <script src="db_quests.js"></script>
+  <script src="engine_render.js"></script>
+  <script src="engine_combat.js"></script>
+  <script src="engine_meta.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
