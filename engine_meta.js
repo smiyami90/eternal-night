@@ -1,18 +1,13 @@
 const PlatformSDK = {
-  ysdk: null,
   isVK: false,
   runsCompleted: 0,
   lastInterstitialTime: 0,
 
   init() {
-    if (window.YaGames) {
-      window.YaGames.init().then(sdk => {
-        this.ysdk = sdk;
-        if (sdk.features && sdk.features.LoadingAPI) sdk.features.LoadingAPI.ready();
-      }).catch(() => {});
-    }
     if (window.vkBridge) {
-      window.vkBridge.send('VKWebAppInit').then(() => { this.isVK = true; }).catch(() => {});
+      window.vkBridge.send('VKWebAppInit')
+        .then(() => { this.isVK = true; })
+        .catch(() => {});
     }
   },
 
@@ -34,58 +29,32 @@ const PlatformSDK = {
       return;
     }
     this.lastInterstitialTime = now;
-    this.setAdMute(true);
-
-    if (this.ysdk && this.ysdk.adv) {
-      this.ysdk.adv.showFullscreenAdv({
-        callbacks: {
-          onClose: () => { this.setAdMute(false); if (onClosed) onClosed(); },
-          onError: () => { this.setAdMute(false); if (onClosed) onClosed(); }
-        }
-      });
-    } else if (this.isVK && window.vkBridge) {
+    if (window.vkBridge) {
+      this.setAdMute(true);
       window.vkBridge.send('VKWebAppShowNativeAds', { ad_format: 'interstitial' })
         .then(() => { this.setAdMute(false); if (onClosed) onClosed(); })
         .catch(() => { this.setAdMute(false); if (onClosed) onClosed(); });
     } else {
-      this.setAdMute(false);
       if (onClosed) onClosed();
     }
   },
 
   showRewarded(onSuccess) {
-    this.setAdMute(true);
-    if (this.ysdk && this.ysdk.adv) {
-      this.ysdk.adv.showRewardedVideo({
-        callbacks: {
-          onRewarded: () => onSuccess(),
-          onClose: () => this.setAdMute(false),
-          onError: () => { this.setAdMute(false); onSuccess(); }
-        }
-      });
-    } else if (this.isVK && window.vkBridge) {
+    if (window.vkBridge) {
+      this.setAdMute(true);
       window.vkBridge.send('VKWebAppShowNativeAds', { ad_format: 'reward' })
-        .then(res => { this.setAdMute(false); if (res.result) onSuccess(); })
+        .then(res => { this.setAdMute(false); if (res && res.result) onSuccess(); })
         .catch(() => { this.setAdMute(false); onSuccess(); });
     } else {
-      this.setAdMute(false);
       onSuccess();
     }
   },
-
-  submitScore(maxLvl) {
-    if (this.ysdk && this.ysdk.getLeaderboards) {
-      this.ysdk.getLeaderboards().then(lb => lb.setLeaderboardScore('eternal_night_lvl', maxLvl)).catch(() => {});
-    }
-  },
-
   shareRecord(maxLvl, kills) {
     const text = `Я прошёл до ${maxLvl} уровня и сразил ${kills} чудовищ в игре «Хроники Вечной Ночи»! Сможешь побить мой рекорд?`;
-    if (this.isVK && window.vkBridge) {
+    if (window.vkBridge) {
       window.vkBridge.send('VKWebAppShowWallPostBox', { message: text }).catch(() => {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
-      alert('Текст рекорда скопирован в буфер обмена! Поделись им с друзьями.');
     }
   }
 };
@@ -109,6 +78,7 @@ const SaveSys = {
   },
   save() { localStorage.setItem('eternal_night_save_v3', JSON.stringify(this.data)); }
 };
+
 const MetaUI = {
   selectedNodeId: 0,
   treeCam: { x: -600, y: -500, drag: false, lx: 0, ly: 0 },
@@ -129,7 +99,6 @@ const MetaUI = {
     this.initTreeCanvas();
     this.refreshAll();
   },
-
   initDailyAndAds() {
     document.getElementById('openDailyBtn').onclick = () => {
       this.renderDaily();

@@ -64,9 +64,9 @@ const Game = {
     document.getElementById('citadelModal').classList.remove('active');
     document.getElementById('endModal').classList.remove('active');
     document.getElementById('bossHud').style.display = 'none';
-    if (PlatformSDK.ysdk && PlatformSDK.ysdk.features && PlatformSDK.ysdk.features.GameplayAPI) PlatformSDK.ysdk.features.GameplayAPI.start();
     this.updateHUD();
   },
+
   triggerDash() {
     const st = this.state;
     if (!st || !st.running || st.paused || st.player.dashCd > 0) return;
@@ -127,6 +127,7 @@ const Game = {
       if (Math.hypot(st.player.x - e.x, st.player.y - e.y) < 155) st.player.slowTimer = 2.5;
     }
   },
+
   openLevelUp() {
     const st = this.state;
     st.paused = true; this.pointer.active = false;
@@ -216,7 +217,6 @@ const Game = {
     st.running = false; st.activeEvent = null;
     document.getElementById('eventBanner').style.display = 'none';
     document.getElementById('tutorialBanner').style.display = 'none';
-    if (PlatformSDK.ysdk && PlatformSDK.ysdk.features && PlatformSDK.ysdk.features.GameplayAPI) PlatformSDK.ysdk.features.GameplayAPI.stop();
 
     const s = SaveSys.data;
     const endlessBonus = st.endless ? 1.5 : 1;
@@ -230,7 +230,6 @@ const Game = {
 
     if (win) {
       s.stats.bosses++; s.stats.maxLvl = Math.max(s.stats.maxLvl, st.lvlCfg.id);
-      PlatformSDK.submitScore(s.stats.maxLvl);
       if (s.heroProgress[st.hero.id] === st.lvlCfg.id) { s.heroProgress[st.hero.id]++; s.selectedLevel = s.heroProgress[st.hero.id]; }
       if (Math.random() < 0.15 && s.relics.length < RELICS_DB.length) {
         const newRel = RELICS_DB[s.relics.length];
