@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Хроники Вечной Ночи</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="https://unpkg.com"></script>
+  <script>
+    try { window.parent.postMessage({ handler: 'VKWebAppInit', params: {} }, '*'); } catch (e) {}
+  </script>
+  <script src="https://jsdelivr.net"></script>
   <script>
     window.addEventListener('load', function() {
       if (window.vkBridge) {
@@ -28,7 +31,6 @@
         <div class="bar hp"><div id="hpFill"></div><span id="hpText">100 / 100 HP</span></div>
         <div class="bar es"><div id="esFill"></div><span id="esText">50 / 50 БАРЬЕР</span></div>
       </div>
-
       <div class="info-group">
         <div class="pill" id="actLocBox">Эпоха I • 1. Кладбище</div>
         <div class="pill timer" id="timerBox">⏱ 03:00</div>
@@ -37,6 +39,7 @@
         <button id="pauseBtn" class="pill btn-icon">⏸</button>
       </div>
     </div>
+
     <div id="synergyBar" class="synergy-bar"></div>
     <div id="eventBanner" class="event-banner"></div>
     <div id="tutorialBanner" class="event-banner" style="background:linear-gradient(180deg,#1e3a8a,#172554);border-color:#60a5fa;color:#dbeafe;"></div>
@@ -106,7 +109,6 @@
           <button class="btn start" id="startRunBtn">⚔️ ОТПРАВИТЬСЯ В ЗАБЕГ (03:00)</button>
         </div>
       </div>
-
       <div id="tabCharTree" class="tab-pane">
         <div class="sec-label" id="charTreeHeader">ЛИЧНОЕ ДРЕВО СПЕЦИАЛИЗАЦИИ (15 УЗЛОВ)</div>
         <div id="charTreeGrid" class="cards-grid"></div>
