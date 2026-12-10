@@ -1,7 +1,7 @@
 const Game = {
   state: null,
   keys: {},
-  pointer: { active: false, sx: 0, sy: 0, dx: 0, dy: 0 },
+  pointer: { active: false, id: null, sx: 0, sy: 0, dx: 0, dy: 0 },
 
   startRun() {
     AudioSys.init();
@@ -66,7 +66,6 @@ const Game = {
     document.getElementById('bossHud').style.display = 'none';
     this.updateHUD();
   },
-
   triggerDash() {
     const st = this.state;
     if (!st || !st.running || st.paused || st.player.dashCd > 0) return;
@@ -127,10 +126,9 @@ const Game = {
       if (Math.hypot(st.player.x - e.x, st.player.y - e.y) < 155) st.player.slowTimer = 2.5;
     }
   },
-
   openLevelUp() {
     const st = this.state;
-    st.paused = true; this.pointer.active = false;
+    st.paused = true; this.pointer.active = false; this.pointer.id = null;
     AudioSys.play(540, 'triangle', 0.25, 0.04);
 
     const pool = new Array();
@@ -173,7 +171,6 @@ const Game = {
     rBtn.disabled = false;
     document.getElementById('rewardModal').classList.add('active');
   },
-
   applyReward(c) {
     const st = this.state;
     if (c.type === 'spell') {
@@ -402,7 +399,6 @@ const Game = {
       }
       if (b.life <= 0) st.bullets.splice(i, 1);
     }
-
     const frostSlow = st.synergies.frost >= 3 ? 0.72 : 1;
     for (let i = st.enemies.length - 1; i >= 0; i--) {
       const e = st.enemies[i];
@@ -528,7 +524,6 @@ const Game = {
     else document.getElementById('bossHud').style.display = 'none';
   }
 };
-
 window.addEventListener('keydown', e => {
   Game.keys[e.code] = true;
   if (e.code === 'Space' && Game.state) CombatEngine.triggerUltimate(Game.state);
@@ -536,17 +531,59 @@ window.addEventListener('keydown', e => {
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') Game.triggerDash();
 });
 window.addEventListener('keyup', e => { Game.keys[e.code] = false; });
+
 canvas.addEventListener('pointerdown', e => {
   if (e.button === 2) { Game.triggerDash(); return; }
-  if (Game.state && Game.state.running && !Game.state.paused) { Game.pointer.active = true; Game.pointer.sx = e.clientX; Game.pointer.sy = e.clientY; Game.pointer.dx = 0; Game.pointer.dy = 0; }
+  if (Game.state && Game.state.running && !Game.state.paused && !Game.pointer.active) {
+    Game.pointer.active = true;
+    Game.pointer.id = e.pointerId;
+    Game.pointer.sx = e.clientX;
+    Game.pointer.sy = e.clientY;
+    Game.pointer.dx = 0;
+    Game.pointer.dy = 0;
+  }
 });
-window.addEventListener('pointermove', e => { if (!Game.pointer.active) return; const vx = e.clientX - Game.pointer.sx, vy = e.clientY - Game.pointer.sy, len = Math.hypot(vx, vy); Game.pointer.dx = len > 8 ? vx / len : 0; Game.pointer.dy = len > 8 ? vy / len : 0; });
-window.addEventListener('pointerup', () => { Game.pointer.active = false; Game.pointer.dx = 0; Game.pointer.dy = 0; });
+window.addEventListener('pointermove', e => {
+  if (!Game.pointer.active || e.pointerId !== Game.pointer.id) return;
+  const vx = e.clientX - Game.pointer.sx, vy = e.clientY - Game.pointer.sy, len = Math.hypot(vx, vy);
+  Game.pointer.dx = len > 8 ? vx / len : 0;
+  Game.pointer.dy = len > 8 ? vy / len : 0;
+});
+const stopMovePointer = e => {
+  if (Game.pointer.active && e.pointerId === Game.pointer.id) {
+    Game.pointer.active = false;
+    Game.pointer.id = null;
+    Game.pointer.dx = 0;
+    Game.pointer.dy = 0;
+  }
+};
+window.addEventListener('pointerup', stopMovePointer);
+window.addEventListener('pointercancel', stopMovePointer);
+
+const bindTap = (id, fn) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.onpointerdown = e => { e.stopPropagation(); fn(); };
+  el.onclick = e => { e.stopPropagation(); };
+};
 
 document.getElementById('startRunBtn').onclick = () => Game.startRun();
-document.getElementById('dashBtn').onclick = () => Game.triggerDash();
-document.getElementById('flaskBtn').onclick = () => Game.useFlask();
-document.getElementById('ultBtn').onclick = () => { if (Game.state) CombatEngine.triggerUltimate(Game.state); };
+bindTap('dashBtn', () => Game.triggerDash());
+bindTap('flaskBtn', () => Game.useFlask());
+bindTap('ultBtn', () => { if (Game.state) CombatEngine.triggerUltimate(Game.state); });
+bindTap('pauseBtn', () => {
+  const st = Game.state; if (!st || !st.running) return;
+  st.paused = true;
+  document.getElementById('endTitle').textContent = '⏸ ПАУЗА • СВОДКА ГЕРОЯ';
+  document.getElementById('endStats').textContent = `${st.lvlCfg.name} • Убито: ${st.kills}`;
+  document.getElementById('pauseBuildBox').innerHTML = `<strong>Параметры:</strong> Урон x${st.mults.dmg.toFixed(2)} • Крит ${Math.round(st.mults.crit)}% • Броня ${st.player.armor} • Скорость ${Math.round(st.player.speed)} • Перезарядка x${st.mults.cd.toFixed(2)}`;
+  Game.renderDpsTable(st);
+  document.getElementById('doubleLootBtn').style.display = 'none';
+  document.getElementById('reviveBtn').style.display = 'none';
+  document.getElementById('resumeBtn').style.display = 'inline-block';
+  document.getElementById('endModal').classList.add('active');
+});
+
 document.getElementById('rerollBtn').onclick = () => {
   const st = Game.state; if (!st) return;
   if (st.rerolls > 0) { st.rerolls--; Game.openLevelUp(); }
@@ -575,18 +612,6 @@ document.getElementById('toCitadelBtn').onclick = () => {
     MetaUI.refreshAll();
     document.getElementById('citadelModal').classList.add('active');
   });
-};
-document.getElementById('pauseBtn').onclick = () => {
-  const st = Game.state; if (!st || !st.running) return;
-  st.paused = true;
-  document.getElementById('endTitle').textContent = '⏸ ПАУЗА • СВОДКА ГЕРОЯ';
-  document.getElementById('endStats').textContent = `${st.lvlCfg.name} • Убито: ${st.kills}`;
-  document.getElementById('pauseBuildBox').innerHTML = `<strong>Параметры:</strong> Урон x${st.mults.dmg.toFixed(2)} • Крит ${Math.round(st.mults.crit)}% • Броня ${st.player.armor} • Скорость ${Math.round(st.player.speed)} • Перезарядка x${st.mults.cd.toFixed(2)}`;
-  Game.renderDpsTable(st);
-  document.getElementById('doubleLootBtn').style.display = 'none';
-  document.getElementById('reviveBtn').style.display = 'none';
-  document.getElementById('resumeBtn').style.display = 'inline-block';
-  document.getElementById('endModal').classList.add('active');
 };
 document.getElementById('resumeBtn').onclick = () => { if (Game.state) Game.state.paused = false; document.getElementById('endModal').classList.remove('active'); };
 
