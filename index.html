@@ -7,20 +7,16 @@
   <link rel="stylesheet" href="style.css" />
   <script src="https://unpkg.com"></script>
   <script>
-    if (window.vkBridge) {
-      window.vkBridge.send('VKWebAppInit').catch(function() {});
-    }
-    if (location.hostname.indexOf('yandex') !== -1) {
-      var ys = document.createElement('script');
-      ys.src = '/sdk.js';
-      document.head.appendChild(ys);
-    }
+    window.addEventListener('load', function() {
+      if (window.vkBridge) {
+        window.vkBridge.send('VKWebAppInit').catch(function() {});
+      }
+    });
   </script>
 </head>
 <body oncontextmenu="return false;">
   <canvas id="gameCanvas"></canvas>
 
-  <!-- БОЕВОЙ ИНТЕРФЕЙС (HUD) -->
   <div id="hud">
     <div class="xp-wrap">
       <div id="xpFill"></div>
@@ -41,7 +37,6 @@
         <button id="pauseBtn" class="pill btn-icon">⏸</button>
       </div>
     </div>
-
     <div id="synergyBar" class="synergy-bar"></div>
     <div id="eventBanner" class="event-banner"></div>
     <div id="tutorialBanner" class="event-banner" style="background:linear-gradient(180deg,#1e3a8a,#172554);border-color:#60a5fa;color:#dbeafe;"></div>
@@ -62,6 +57,7 @@
       </div>
     </div>
   </div>
+
   <!-- ОКНО ВЫБОРА НАГРАДЫ -->
   <div id="rewardModal" class="overlay">
     <div class="modal-box">
@@ -73,7 +69,6 @@
       </div>
     </div>
   </div>
-
   <!-- ГЛАВНОЕ МЕНЮ: ЦИТАДЕЛЬ -->
   <div id="citadelModal" class="overlay active">
     <div class="modal-box wide">
@@ -136,7 +131,6 @@
         <div class="sec-label" id="relicsHeader">ВИТРИНА ДРЕВНИХ РЕЛИКВИЙ (КАЖДАЯ ДАЁТ +5% КО ВСЕМУ УРОНУ НАВСЕГДА):</div>
         <div id="relicsGrid" class="cards-grid compact"></div>
       </div>
-
       <div id="tabQuests" class="tab-pane">
         <div class="sec-label">АКТИВНЫЕ КОНТРАКТЫ И ДОСТИЖЕНИЯ (НАГРАДА ЗА ВЫПОЛНЕНИЕ):</div>
         <div id="questsGrid" class="cards-grid compact"></div>
