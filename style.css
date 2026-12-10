@@ -42,7 +42,6 @@ html, body {
   overflow: hidden;
   margin-bottom: 6px;
 }
-
 #xpFill {
   height: 100%;
   width: 0%;
@@ -90,7 +89,6 @@ html, body {
 }
 .pill.timer { color: #fde047; border-color: #eab308; }
 .btn-icon { pointer-events: auto; cursor: pointer; touch-action: manipulation; }
-
 .synergy-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .syn-badge {
   background: rgba(88, 28, 135, 0.85); border: 1px solid #c084fc;
@@ -140,7 +138,6 @@ html, body {
 .act-btn.flask { border-color: #22c55e; }
 .act-btn.ult { border-color: #facc15; background: linear-gradient(180deg, #9a3412, #451a03); }
 .act-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
 .overlay {
   position: fixed; inset: 0; background: rgba(5, 3, 12, 0.88);
   display: none; align-items: center; justify-content: center; padding: 10px; z-index: 50;
@@ -192,17 +189,31 @@ html, body {
 .build-summary, .dps-summary { background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 11px; margin-top: 6px; }
 .dps-row { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 
-@media (max-width: 960px) {
-  #hud { padding: 4px 8px; }
-  .xp-wrap { height: 12px; margin-bottom: 4px; }
-  .bar { width: 115px; height: 16px; }
-  .bar span { font-size: 9px; }
-  .pill { padding: 3px 6px; font-size: 10px; }
-  #radarCanvas { width: 64px; height: 64px; right: 8px; top: 58px; }
-  .gem-slot { width: 28px; height: 28px; font-size: 14px; }
-  .act-btn { padding: 8px 10px; font-size: 11px; }
-  .modal-box { padding: 10px; }
-  .modal-title { font-size: 15px; }
-  .cards-grid, .cards-grid.compact { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .tree-viewport { height: 210px; }
+@media (max-height: 540px) {
+  #hud { padding: 3px 6px; }
+  .xp-wrap { height: 10px; margin-bottom: 3px; }
+  #xpText { font-size: 8px; }
+  .bar { width: 105px; height: 14px; }
+  .bar span { font-size: 8px; }
+  .pill { padding: 2px 5px; font-size: 9px; }
+  #radarCanvas { width: 54px; height: 54px; right: 6px; top: 44px; }
+  .gem-slot { width: 24px; height: 24px; font-size: 12px; }
+  .act-btn { padding: 6px 9px; font-size: 10px; }
+  .overlay { padding: 4px; }
+  .modal-box { padding: 8px 10px; max-height: 96vh; border-radius: 10px; }
+  .modal-title { font-size: 14px; margin-bottom: 2px; }
+  .modal-sub { font-size: 10px; margin-bottom: 6px; }
+  .tabs-row, .acts-row { gap: 4px; margin-bottom: 5px; }
+  .tab-btn { padding: 4px 7px; font-size: 10px; }
+  .sec-label { font-size: 10px; margin-bottom: 4px; }
+  .cards-grid, .cards-grid.compact { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .card { padding: 5px; gap: 2px; }
+  .card-icon { font-size: 16px; }
+  .card-name { font-size: 10px; }
+  .card-lvl { font-size: 9px; }
+  .card-desc { font-size: 9px; line-height: 1.15; }
+  .modal-actions { margin-top: 6px; gap: 6px; }
+  .btn { padding: 6px 12px; font-size: 11px; }
+  .btn.start { padding: 7px 16px; font-size: 11px; }
+  .tree-viewport { height: 175px; }
 }
